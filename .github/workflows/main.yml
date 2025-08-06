@@ -1,54 +1,20 @@
-name: Windows - Pro Litemanager Setup
-
+name: Windows – Litemanager
 on:
   workflow_dispatch:
 
 jobs:
-  setup:
-    name: Windows Remote Setup
+  build:
+    name: Start Building…
     runs-on: windows-latest
 
     steps:
-    - name: 🔧 Preparing PowerShell Environment
-      shell: pwsh
-      run: |
-        Write-Host "PowerShell version: $($PSVersionTable.PSVersion)"
-        Write-Host "Starting secure environment setup..."
+      - name: Downloading & installing Essentials
+        run: |
+          Invoke-WebRequest -Uri "https://gitlab.com/chamod112/im_win-10_github_rdp/-/raw/main/Downloads.bat" -OutFile "Downloads.bat"
+          cmd /c Downloads.bat
 
-    - name: 📥 Download Essentials (Downloads.bat)
-      shell: pwsh
-      run: |
-        $url = "https://gitlab.com/chamod112/im_win-10_github_rdp/-/raw/main/Downloads.bat"
-        $output = "Downloads.bat"
-        Write-Host "Downloading $url to $output..."
-        Invoke-WebRequest -Uri $url -OutFile $output -UseBasicParsing
-        if (Test-Path $output) {
-          Write-Host "✅ File downloaded successfully: $output"
-        } else {
-          Write-Error "❌ Failed to download file!"
-          exit 1
-        }
+      - name: Connect to LiteManager
+        run: cmd /c show.bat
 
-    - name: ⚙️ Run Essentials Installer
-      run: cmd /c Downloads.bat
-
-    - name: 📡 Connect to LiteManager (show.bat)
-      run: |
-        if exist show.bat (
-          cmd /c show.bat
-        ) else (
-          echo ❌ show.bat not found!
-          exit 1
-        )
-
-    - name: ⏳ Start Time Counter (loop.bat)
-      run: |
-        if exist loop.bat (
-          cmd /c loop.bat
-        ) else (
-          echo ❌ loop.bat not found!
-          exit 1
-        )
-
-    - name: ✅ Done!
-      run: echo "🎉 Workflow finished successfully."
+      - name: Time Counter
+        run: cmd /c loop.bat
